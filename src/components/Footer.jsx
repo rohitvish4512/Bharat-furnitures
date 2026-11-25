@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { MessageCircle, Package, ArrowUpRight, MapPin, Clock, Phone } from 'lucide-react';
+import InstagramIcon from './InstagramIcon';
 
 export default function Footer() {
   const whatsappNumber = "917067753335";
@@ -116,16 +117,29 @@ export default function Footer() {
             </li>
           </ul>
 
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md active:scale-95 transition-all group"
-          >
-            <MessageCircle size={16} className="fill-white/20 group-hover:scale-110 transition-transform" />
-            <span>Chat on WhatsApp</span>
-            <ArrowUpRight size={12} className="text-emerald-200" />
-          </a>
+          <div className="flex flex-col items-start gap-2.5">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md active:scale-95 transition-all group"
+            >
+              <MessageCircle size={16} className="fill-white/20 group-hover:scale-110 transition-transform" />
+              <span>Chat on WhatsApp</span>
+              <ArrowUpRight size={12} className="text-emerald-200" />
+            </a>
+
+            <a
+              href="https://www.instagram.com/bharatfurnitures24x7/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:opacity-90 text-white font-bold text-xs shadow-md active:scale-95 transition-all group"
+            >
+              <InstagramIcon size={16} className="group-hover:scale-110 transition-transform" />
+              <span>Follow on Instagram</span>
+              <ArrowUpRight size={12} className="text-white/80" />
+            </a>
+          </div>
         </div>
 
       </div>

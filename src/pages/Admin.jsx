@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { db } from '../config/firebase';
 import { collection, addDoc, updateDoc, doc, getDocs, deleteDoc, onSnapshot, setDoc } from 'firebase/firestore';
 import { categories as fallbackCategories } from '../data/products';
+import { sortCategories } from '../utils/categorySort';
 import { 
   Package, 
   PlusCircle, 
@@ -253,7 +254,7 @@ const Admin = () => {
       if (cats.length === 0) {
         cats = fallbackCategories;
       }
-      setCategories(cats);
+      setCategories(sortCategories(cats));
     } catch (err) {
       console.error(err);
       setMessage('Failed to load data: ' + err.message);
@@ -284,7 +285,7 @@ const Admin = () => {
         });
       }
     });
-    return list;
+    return sortCategories(list);
   }, [categories, productsByCategory]);
 
   // Orders count per status

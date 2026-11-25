@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { categories as fallbackCategories } from '../data/products';
+import { sortCategories } from '../utils/categorySort';
 import { Search, X, ChevronDown, ChevronUp, Heart, Package } from 'lucide-react';
 import { useWishlist } from '../context/WishlistContext';
 
@@ -34,10 +35,10 @@ export default function Sidebar() {
         if (!catData || catData.length === 0) {
           catData = fallbackCategories;
         }
-        setCategories(catData);
+        setCategories(sortCategories(catData));
       } catch (error) {
         console.error("Error fetching categories in sidebar:", error);
-        setCategories(fallbackCategories);
+        setCategories(sortCategories(fallbackCategories));
       }
     };
     fetchCategories();

@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { categories as fallbackCategories } from '../data/products';
+import { sortCategories } from '../utils/categorySort';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -22,6 +23,7 @@ import {
   Sparkles,
   Truck
 } from 'lucide-react';
+import InstagramIcon from './InstagramIcon';
 
 export default function Navbar() {
   const { currentUser, openAuthModal, logout } = useAuth();
@@ -80,10 +82,10 @@ export default function Navbar() {
         if (!catData || catData.length === 0) {
           catData = fallbackCategories;
         }
-        setCategories(catData);
+        setCategories(sortCategories(catData));
       } catch (error) {
         console.error("Error fetching categories in Navbar:", error);
-        setCategories(fallbackCategories);
+        setCategories(sortCategories(fallbackCategories));
       }
     };
     fetchCats();
@@ -540,8 +542,8 @@ export default function Navbar() {
                 </div>
               </div>
 
-              {/* QUICK CONTACT SUPPORT */}
-              <div className="pt-3.5">
+              {/* QUICK CONTACT SUPPORT & SOCIAL */}
+              <div className="pt-3.5 flex flex-col gap-2.5">
                 <a
                   href="tel:+917067753335"
                   className="flex items-center gap-3 p-3 rounded-2xl bg-[#f7f2ea] hover:bg-[#ede3d5] transition-colors"
@@ -553,6 +555,25 @@ export default function Navbar() {
                     <p className="text-xs font-bold text-stone-900">Custom Furniture Support</p>
                     <p className="text-[0.68rem] text-stone-600 font-medium">Call us: +91 70677 53335</p>
                   </div>
+                </a>
+
+                <a
+                  href="https://www.instagram.com/bharatfurnitures24x7/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setIsSidebarOpen(false)}
+                  className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-pink-50 via-rose-50 to-amber-50 hover:from-pink-100 hover:to-amber-100 border border-pink-200/60 transition-all group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] shadow-xs flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform">
+                      <InstagramIcon size={16} />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-stone-900">Follow us on Instagram</p>
+                      <p className="text-[0.68rem] text-stone-600 font-medium">@bharatfurnitures24x7</p>
+                    </div>
+                  </div>
+                  <ChevronRight size={15} className="text-stone-400 group-hover:translate-x-0.5 transition-transform" />
                 </a>
               </div>
 

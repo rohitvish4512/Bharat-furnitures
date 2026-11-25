@@ -4,6 +4,7 @@ import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import Sidebar from '../components/Sidebar';
 import { categories as fallbackCategories } from '../data/products';
+import { sortCategories } from '../utils/categorySort';
 import { ArrowRight, Sparkles, Tag, ShieldCheck, Flame, MapPin, Clock, Phone, Navigation, ArrowUpRight } from 'lucide-react';
 
 export default function Home() {
@@ -19,10 +20,10 @@ export default function Home() {
         if (!catData || catData.length === 0) {
           catData = fallbackCategories;
         }
-        setCategories(catData);
+        setCategories(sortCategories(catData));
       } catch (error) {
         console.error("Error fetching data, using fallback:", error);
-        setCategories(fallbackCategories);
+        setCategories(sortCategories(fallbackCategories));
       } finally {
         setLoading(false);
       }
@@ -61,7 +62,7 @@ export default function Home() {
     if (key.includes('centre') || key.includes('coffee') || key.includes('table')) {
       return 'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=700&q=80';
     }
-    if (key.includes('storage') || key.includes('rack') || key.includes('wardrobe') || key.includes('cabinet')) {
+    if (key.includes('storage') || key.includes('rack') || key.includes('wardrobe') || key.includes('cabinet') || key.includes('almirah') || key.includes('almari')) {
       return 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=700&q=80';
     }
     if (key.includes('computer') || key.includes('desk') || key.includes('work')) {
