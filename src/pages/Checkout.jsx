@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { db } from '../config/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { loadRazorpayScript } from '../utils/razorpay';
+import { syncOrderToGoogleSheet } from '../utils/googleSheets';
 import { 
   ShieldCheck, 
   Truck, 
@@ -207,6 +208,7 @@ export default function Checkout() {
 
     try {
       const docRef = await addDoc(collection(db, 'orders'), cleanOrderData);
+      void syncOrderToGoogleSheet(cleanOrderData, docRef.id);
       clearCart();
       navigate(`/order-success/${docRef.id}`, { state: { orderData: { ...cleanOrderData, id: docRef.id } } });
       return docRef.id;
@@ -214,8 +216,9 @@ export default function Checkout() {
       console.error('Firestore save failed:', dbErr);
       // If payment was already received via Razorpay, do not strand the customer on error page
       if (paymentDetails?.razorpay_payment_id) {
-        clearCart();
         const fallbackId = `BF-PAY-${Date.now()}`;
+        void syncOrderToGoogleSheet(cleanOrderData, fallbackId);
+        clearCart();
         navigate(`/order-success/${fallbackId}`, { 
           state: { 
             orderData: { ...cleanOrderData, id: fallbackId, isOfflineBackup: true } 
