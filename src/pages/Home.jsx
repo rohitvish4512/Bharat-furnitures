@@ -94,20 +94,20 @@ export default function Home() {
             <div className="w-full md:w-3/5 text-stone-900 flex flex-col items-start text-left">
               <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-black/15 text-white text-[0.65rem] sm:text-xs font-bold uppercase tracking-wider mb-1.5 sm:mb-2.5 backdrop-blur-xs">
                 <Sparkles size={12} className="text-amber-200 fill-amber-200 sm:w-3.5 sm:h-3.5" />
-                <span>Special Store Offer • Limited Time Deals</span>
+                <span>First Week of December • 1–7 Dec Special</span>
               </div>
 
-              <div className="flex items-baseline gap-2 mb-0.5 sm:mb-1">
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 mb-0.5 sm:mb-1">
                 <span className="font-heading font-extrabold text-2xl sm:text-4xl md:text-5xl tracking-tight text-white drop-shadow-sm">
-                  Mega
+                  December
                 </span>
                 <span className="font-heading font-light italic text-2xl sm:text-4xl md:text-5xl text-amber-100">
-                  Sale
+                  First Week Sale
                 </span>
               </div>
 
               <p className="text-white/95 font-medium text-[0.72rem] sm:text-sm md:text-base max-w-md mb-2.5 sm:mb-6 line-clamp-2 sm:line-clamp-none">
-                Ghar ko do solid pehchan. Handcrafted solid wood furniture with direct factory prices & free doorstep delivery.
+                First Week of December Special! Handcrafted solid wood furniture at direct factory prices & free doorstep delivery.
               </p>
 
               {/* Shop CTA Button inside banner */}
@@ -130,7 +130,7 @@ export default function Home() {
               <div className="relative w-full max-w-[280px] sm:max-w-[340px] aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl bg-white/20 backdrop-blur-xs p-1.5 border border-white/40">
                 <img
                   src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=700&q=80"
-                  alt="Solid Wood Furniture Mega Sale"
+                  alt="First Week of December Furniture Sale"
                   className="w-full h-full object-cover rounded-xl transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
@@ -158,12 +158,12 @@ export default function Home() {
                   to={`/category/${cat.id}`}
                   className="group flex flex-col items-center select-none"
                 >
-                  {/* Big Square Box with Soft Background */}
-                  <div className="w-full aspect-square rounded-xl sm:rounded-2xl bg-[#F8F9FA] hover:bg-[#F1F3F5] border border-stone-200/70 p-3 sm:p-5 flex items-center justify-center transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-1 overflow-hidden relative">
+                  {/* Full-Bleed Square Category Box */}
+                  <div className="w-full aspect-square rounded-xl sm:rounded-2xl transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-1 overflow-hidden relative">
                     <img
                       src={imgUrl}
                       alt={cat.name}
-                      className="w-full h-full object-contain mix-blend-multiply drop-shadow-sm transition-transform duration-500 group-hover:scale-110"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                       onError={(e) => {
                         e.currentTarget.src = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=80';
                       }}
