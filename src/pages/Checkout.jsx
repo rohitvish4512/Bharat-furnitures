@@ -208,7 +208,7 @@ export default function Checkout() {
 
     try {
       const docRef = await addDoc(collection(db, 'orders'), cleanOrderData);
-      void syncOrderToGoogleSheet(cleanOrderData, docRef.id);
+      await syncOrderToGoogleSheet(cleanOrderData, docRef.id);
       clearCart();
       navigate(`/order-success/${docRef.id}`, { state: { orderData: { ...cleanOrderData, id: docRef.id } } });
       return docRef.id;
@@ -217,7 +217,7 @@ export default function Checkout() {
       // If payment was already received via Razorpay, do not strand the customer on error page
       if (paymentDetails?.razorpay_payment_id) {
         const fallbackId = `BF-PAY-${Date.now()}`;
-        void syncOrderToGoogleSheet(cleanOrderData, fallbackId);
+        await syncOrderToGoogleSheet(cleanOrderData, fallbackId);
         clearCart();
         navigate(`/order-success/${fallbackId}`, { 
           state: { 
