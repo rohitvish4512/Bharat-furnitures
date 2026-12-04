@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../config/firebase';
-import { collection, addDoc, updateDoc, doc, getDocs, deleteDoc, onSnapshot, setDoc } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, doc, getDocs, deleteDoc, onSnapshot, setDoc, writeBatch } from 'firebase/firestore';
 import { categories as fallbackCategories } from '../data/products';
 import { sortCategories } from '../utils/categorySort';
 import { 
@@ -38,7 +38,10 @@ import {
   ShieldCheck,
   LogOut,
   MessageSquare,
-  RotateCcw
+  RotateCcw,
+  ArrowUp,
+  ArrowDown,
+  Save
 } from 'lucide-react';
 import { sendWhatsAppUpdate } from '../utils/whatsapp';
 
@@ -133,6 +136,9 @@ const Admin = () => {
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [categorySaving, setCategorySaving] = useState(false);
   const [categoryUploadLoading, setCategoryUploadLoading] = useState(false);
+  const [orderedCategories, setOrderedCategories] = useState([]);
+  const [hasCategoryOrderChanges, setHasCategoryOrderChanges] = useState(false);
+  const [savingCategoryOrder, setSavingCategoryOrder] = useState(false);
 
   // Admin Authentication Security State
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() => {
@@ -287,6 +293,12 @@ const Admin = () => {
     });
     return sortCategories(list);
   }, [categories, productsByCategory]);
+
+  useEffect(() => {
+    if (!hasCategoryOrderChanges) {
+      setOrderedCategories(allCategoryCards);
+    }
+  }, [allCategoryCards, hasCategoryOrderChanges]);
 
   // Orders count per status
   const orderCounts = useMemo(() => {
@@ -500,6 +512,53 @@ const Admin = () => {
     } catch (err) {
       console.error('Error deleting category:', err);
       setMessage('Failed to delete category: ' + err.message);
+    }
+  };
+
+  const handleMoveCategory = (index, direction) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= orderedCategories.length) return;
+    setOrderedCategories((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(index, 1);
+      next.splice(targetIndex, 0, moved);
+      return next;
+    });
+    setHasCategoryOrderChanges(true);
+  };
+
+  const handleSaveCategoryOrder = async () => {
+    if (orderedCategories.length === 0) return;
+    setSavingCategoryOrder(true);
+    try {
+      const batch = writeBatch(db);
+      const now = new Date().toISOString();
+      orderedCategories.forEach((cat, idx) => {
+        const catRef = doc(db, 'categories', cat.id);
+        batch.set(
+          catRef,
+          {
+            id: cat.id,
+            name: cat.name,
+            description: cat.description || '',
+            icon: cat.icon || '📦',
+            image: cat.image || '',
+            order: idx + 1,
+            updatedAt: now,
+          },
+          { merge: true }
+        );
+      });
+      await batch.commit();
+      setHasCategoryOrderChanges(false);
+      await fetchProductsAndCategories();
+      setMessage('Category display order saved! Home page, Sidebar & Menu updated.');
+      setTimeout(() => setMessage(''), 4000);
+    } catch (err) {
+      console.error('Error saving category order:', err);
+      setMessage('Failed to save category order: ' + err.message);
+    } finally {
+      setSavingCategoryOrder(false);
     }
   };
 
@@ -2144,6 +2203,86 @@ const Admin = () => {
                 </div>
               </div>
             </div>
+
+            {/* Category Display Order Manager */}
+            {orderedCategories.length > 1 && (
+              <div className="bg-white rounded-3xl border border-stone-200/80 p-5 shadow-xs space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100">
+                  <div>
+                    <h3 className="font-heading font-extrabold text-base text-stone-900">
+                      Category Display Order (Home, Sidebar & Menu)
+                    </h3>
+                    <p className="text-xs text-stone-500 mt-0.5">
+                      Use Up / Down buttons to set the exact order in which categories appear on your website, then click Save Order.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {hasCategoryOrderChanges && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOrderedCategories(allCategoryCards);
+                          setHasCategoryOrderChanges(false);
+                        }}
+                        className="px-3.5 py-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50 text-xs font-bold transition-all cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={!hasCategoryOrderChanges || savingCategoryOrder}
+                      onClick={handleSaveCategoryOrder}
+                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                        hasCategoryOrderChanges
+                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 cursor-pointer active:scale-95'
+                          : 'bg-stone-100 text-stone-400 cursor-not-allowed'
+                      }`}
+                    >
+                      <Save size={14} />
+                      <span>{savingCategoryOrder ? 'Saving...' : 'Save Order'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {orderedCategories.map((cat, idx) => (
+                    <div
+                      key={cat.id}
+                      className="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl border border-stone-200/80 bg-stone-50/60"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-6 h-6 rounded-lg bg-[#8B5E34] text-white text-[0.7rem] font-extrabold flex items-center justify-center shrink-0">
+                          {idx + 1}
+                        </span>
+                        <span className="text-xs font-bold text-stone-800 truncate">{cat.name}</span>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => handleMoveCategory(idx, -1)}
+                          className="p-1.5 rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-[#8B5E34] hover:text-white hover:border-[#8B5E34] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                          title="Move Up"
+                        >
+                          <ArrowUp size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === orderedCategories.length - 1}
+                          onClick={() => handleMoveCategory(idx, 1)}
+                          className="p-1.5 rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-[#8B5E34] hover:text-white hover:border-[#8B5E34] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                          title="Move Down"
+                        >
+                          <ArrowDown size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Categories Cards Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
