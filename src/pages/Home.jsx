@@ -82,38 +82,38 @@ export default function Home() {
         {/* PROMOTIONAL OFFERS BANNER (Clicks directly to shopping /category/all) */}
         <Link
           to="/category/all"
-          className="relative block w-full rounded-2xl md:rounded-3xl overflow-hidden mb-6 sm:mb-10 shadow-lg hover:shadow-2xl transition-all duration-300 group cursor-pointer border border-amber-200/60 bg-gradient-to-r from-[#F5AF19] via-[#F19018] to-[#E65C00]"
+          className="relative block w-full rounded-xl sm:rounded-2xl md:rounded-3xl overflow-hidden mb-4 sm:mb-10 shadow-lg hover:shadow-2xl transition-all duration-300 group cursor-pointer border border-amber-200/60 bg-gradient-to-r from-[#F5AF19] via-[#F19018] to-[#E65C00]"
           title="Click to Shop Special Offers!"
         >
           {/* Background decorative patterns */}
           <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
 
-          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between p-4 sm:p-7 md:p-10 gap-3 sm:gap-6">
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between p-3 sm:p-7 md:p-10 gap-2 sm:gap-6">
 
             {/* Left Offer Text */}
             <div className="w-full md:w-3/5 text-stone-900 flex flex-col items-start text-left">
-              <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-black/15 text-white text-[0.65rem] sm:text-xs font-bold uppercase tracking-wider mb-1.5 sm:mb-2.5 backdrop-blur-xs">
-                <Sparkles size={12} className="text-amber-200 fill-amber-200 sm:w-3.5 sm:h-3.5" />
+              <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-black/15 text-white text-[0.6rem] sm:text-xs font-bold uppercase tracking-wider mb-1 sm:mb-2.5 backdrop-blur-xs">
+                <Sparkles size={10} className="text-amber-200 fill-amber-200 sm:w-3.5 sm:h-3.5" />
                 <span>First Week of December • 1–7 Dec Special</span>
               </div>
 
-              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 mb-0.5 sm:mb-1">
-                <span className="font-heading font-extrabold text-2xl sm:text-4xl md:text-5xl tracking-tight text-white drop-shadow-sm">
+              <div className="flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2.5 gap-y-0 mb-0.5 sm:mb-1">
+                <span className="font-heading font-extrabold text-lg sm:text-4xl md:text-5xl tracking-tight text-white drop-shadow-sm">
                   December
                 </span>
-                <span className="font-heading font-light italic text-2xl sm:text-4xl md:text-5xl text-amber-100">
+                <span className="font-heading font-light italic text-lg sm:text-4xl md:text-5xl text-amber-100">
                   First Week Sale
                 </span>
               </div>
 
-              <p className="text-white/95 font-medium text-[0.72rem] sm:text-sm md:text-base max-w-md mb-2.5 sm:mb-6 line-clamp-2 sm:line-clamp-none">
+              <p className="text-white/95 font-medium text-[0.68rem] sm:text-sm md:text-base max-w-md mb-2 sm:mb-6 line-clamp-1 sm:line-clamp-none">
                 First Week of December Special! Handcrafted solid wood furniture at direct factory prices & free doorstep delivery.
               </p>
 
               {/* Shop CTA Button inside banner */}
-              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-1.5 sm:py-3 rounded-full bg-stone-950 text-white hover:bg-black font-bold text-[0.75rem] sm:text-sm shadow-md transition-all duration-200 group-hover:scale-105 group-hover:bg-[#0010c7]">
+              <div className="inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-6 py-1 sm:py-3 rounded-full bg-stone-950 text-white hover:bg-black font-bold text-[0.7rem] sm:text-sm shadow-md transition-all duration-200 group-hover:scale-105 group-hover:bg-[#0010c7]">
                 <span>Shop Offers Now</span>
-                <ArrowRight size={14} className="transition-transform group-hover:translate-x-1 sm:w-4 sm:h-4" />
+                <ArrowRight size={12} className="transition-transform group-hover:translate-x-1 sm:w-4 sm:h-4" />
               </div>
             </div>
 
@@ -141,7 +141,7 @@ export default function Home() {
 
         {/* SHOP BY CATEGORIES SECTION (Reference style with large square boxes) */}
         <section className="mb-14 sm:mb-16">
-          <div className="text-center mb-6 sm:mb-8">
+          <div className="text-center mb-4 sm:mb-8">
             <h2 className="font-heading text-xl sm:text-2xl md:text-3xl font-extrabold text-[#E65C00] sm:text-[#FF5722] tracking-wide inline-block relative">
               Shop By Categories
               <span className="block h-0.5 w-12 bg-[#FF5722] mx-auto mt-1 rounded-full opacity-60"></span>

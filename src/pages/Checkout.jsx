@@ -6,6 +6,7 @@ import { db } from '../config/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { loadRazorpayScript } from '../utils/razorpay';
 import { syncOrderToGoogleSheet } from '../utils/googleSheets';
+import { ONLINE_PAYMENT_OFFER } from '../config/offers';
 import { 
   ShieldCheck, 
   Truck, 
@@ -64,7 +65,15 @@ export default function Checkout() {
 
   const [paymentMethod, setPaymentMethod] = useState('razorpay'); // 'razorpay' | 'cod'
   const codHandlingFee = 20;
-  const finalPayableAmount = paymentMethod === 'cod' ? totalAmount + codHandlingFee : totalAmount;
+  const onlineDiscount =
+    ONLINE_PAYMENT_OFFER.enabled && totalAmount >= ONLINE_PAYMENT_OFFER.minOrderAmount
+      ? ONLINE_PAYMENT_OFFER.discountAmount
+      : 0;
+  const appliedOnlineDiscount = paymentMethod === 'razorpay' ? onlineDiscount : 0;
+  const finalPayableAmount =
+    paymentMethod === 'cod'
+      ? totalAmount + codHandlingFee
+      : Math.max(1, totalAmount - appliedOnlineDiscount);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -181,6 +190,7 @@ export default function Checkout() {
       totalAmount: Number(finalPayableAmount) || 0,
       subtotal: Number(totalAmount) || 0,
       codFee: paymentMethod === 'cod' ? codHandlingFee : 0,
+      onlineDiscount: appliedOnlineDiscount,
       totalSavings: Number(totalSavings) || 0,
       paymentMethod: paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'Razorpay (Online Payment)',
       paymentStatus: paymentMethod === 'cod' ? 'Pending' : 'Paid',
@@ -619,15 +629,17 @@ export default function Checkout() {
                     className="mt-1 accent-[#8B5E34]"
                   />
                   <div className="flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <CreditCard size={18} className="text-[#8B5E34]" />
                       <span className="font-bold text-sm text-stone-900">Razorpay (UPI / Cards / NetBanking / Wallets)</span>
-                      <span className="text-[0.68rem] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full ml-auto">
-                        Recommended
+                      <span className="text-[0.68rem] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full ml-auto">
+                        {onlineDiscount > 0 ? `Save ₹${onlineDiscount} Extra` : 'Recommended'}
                       </span>
                     </div>
                     <p className="text-xs text-stone-500 mt-1">
-                      Fast & secure online payment via Google Pay, PhonePe, Paytm, Cards & NetBanking.
+                      {onlineDiscount > 0
+                        ? `Instant ₹${onlineDiscount} OFF on Online Payment + no ₹${codHandlingFee} COD fee (UPI, Cards, NetBanking).`
+                        : 'Fast & secure online payment via Google Pay, PhonePe, Paytm, Cards & NetBanking.'}
                     </p>
                   </div>
                 </label>
@@ -655,7 +667,12 @@ export default function Checkout() {
                       <span className="text-[0.68rem] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full ml-auto">+₹20 COD Handling Fee</span>
                     </div>
                     <p className="text-xs text-stone-500 mt-1">
-                      Pay via cash or UPI at delivery. <span className="text-[#8B5E34] font-medium">(Save ₹20 by paying online with Razorpay)</span>
+                      Pay via cash or UPI at delivery.{' '}
+                      <span className="text-[#8B5E34] font-medium">
+                        {onlineDiscount > 0
+                          ? `(Save ₹${codHandlingFee + onlineDiscount} by paying online: ₹${onlineDiscount} OFF + ₹${codHandlingFee} fee)`
+                          : `(Save ₹${codHandlingFee} by paying online with Razorpay)`}
+                      </span>
                     </p>
                   </div>
                 </label>
@@ -726,6 +743,13 @@ export default function Checkout() {
                   </div>
                 )}
 
+                {appliedOnlineDiscount > 0 && (
+                  <div className="flex justify-between text-emerald-700 font-bold">
+                    <span>{ONLINE_PAYMENT_OFFER.label}</span>
+                    <span>-₹{appliedOnlineDiscount.toLocaleString('en-IN')}</span>
+                  </div>
+                )}
+
                 {paymentMethod === 'cod' && (
                   <div className="flex justify-between text-stone-700 font-semibold">
                     <span>COD Handling Charge</span>
@@ -740,7 +764,9 @@ export default function Checkout() {
                       ₹{finalPayableAmount.toLocaleString('en-IN')}
                     </span>
                     {paymentMethod === 'cod' && (
-                      <p className="text-[0.68rem] text-emerald-700 font-bold">Save ₹20 with Online Payment</p>
+                      <p className="text-[0.68rem] text-emerald-700 font-bold">
+                        Save ₹{codHandlingFee + onlineDiscount} with Online Payment
+                      </p>
                     )}
                   </div>
                 </div>
@@ -757,7 +783,7 @@ export default function Checkout() {
                 ) : (
                   <>
                     <CheckCircle2 size={18} />
-                    <span>{paymentMethod === 'cod' ? 'Place COD Order' : `Pay ₹${totalAmount.toLocaleString('en-IN')} with Razorpay`}</span>
+                    <span>{paymentMethod === 'cod' ? 'Place COD Order' : `Pay ₹${finalPayableAmount.toLocaleString('en-IN')} with Razorpay`}</span>
                   </>
                 )}
               </button>
