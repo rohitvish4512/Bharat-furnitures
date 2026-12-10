@@ -94,20 +94,20 @@ export default function Home() {
             <div className="w-full md:w-3/5 text-stone-900 flex flex-col items-start text-left">
               <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-black/15 text-white text-[0.6rem] sm:text-xs font-bold uppercase tracking-wider mb-1 sm:mb-2.5 backdrop-blur-xs">
                 <Sparkles size={10} className="text-amber-200 fill-amber-200 sm:w-3.5 sm:h-3.5" />
-                <span>First Week of December • 1–7 Dec Special</span>
+                <span>Winter &amp; Year-End Special • Limited Deals</span>
               </div>
 
               <div className="flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2.5 gap-y-0 mb-0.5 sm:mb-1">
                 <span className="font-heading font-extrabold text-lg sm:text-4xl md:text-5xl tracking-tight text-white drop-shadow-sm">
-                  December
+                  Winter
                 </span>
                 <span className="font-heading font-light italic text-lg sm:text-4xl md:text-5xl text-amber-100">
-                  First Week Sale
+                  Mega Sale
                 </span>
               </div>
 
               <p className="text-white/95 font-medium text-[0.68rem] sm:text-sm md:text-base max-w-md mb-2 sm:mb-6 line-clamp-1 sm:line-clamp-none">
-                First Week of December Special! Handcrafted solid wood furniture at direct factory prices & free doorstep delivery.
+                Upgrade your home this winter! Handcrafted solid wood furniture at direct factory prices &amp; free doorstep delivery.
               </p>
 
               {/* Shop CTA Button inside banner */}
@@ -130,7 +130,7 @@ export default function Home() {
               <div className="relative w-full max-w-[280px] sm:max-w-[340px] aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl bg-white/20 backdrop-blur-xs p-1.5 border border-white/40">
                 <img
                   src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=700&q=80"
-                  alt="First Week of December Furniture Sale"
+                  alt="Winter Mega Furniture Sale"
                   className="w-full h-full object-cover rounded-xl transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
