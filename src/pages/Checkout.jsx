@@ -251,10 +251,43 @@ export default function Checkout() {
 
     const keyId = import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_1DP5mmOlF5G5ag';
 
+    // Create server-side Razorpay Order (payment_capture: 1) so payments auto-capture
+    let rzpOrder = null;
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const orderRes = await fetch('/api/razorpay-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: finalPayableAmount,
+          receipt: `bf_${Date.now()}`,
+          notes: {
+            customerName: formData.fullName.trim(),
+            phone: formData.phone.trim(),
+          },
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      if (orderRes.ok) {
+        const orderJson = await orderRes.json();
+        if (orderJson?.id) {
+          rzpOrder = orderJson;
+        }
+      } else {
+        console.warn('Razorpay order API unavailable, falling back to direct checkout:', orderRes.status);
+      }
+    } catch (orderErr) {
+      console.warn('Razorpay order API note, falling back to direct checkout:', orderErr);
+    }
+
     const options = {
       key: keyId,
-      amount: Math.round(finalPayableAmount * 100), // Amount in paise
-      currency: 'INR',
+      amount: rzpOrder?.amount || Math.round(finalPayableAmount * 100), // Amount in paise
+      currency: rzpOrder?.currency || 'INR',
+      ...(rzpOrder?.id ? { order_id: rzpOrder.id } : {}),
       name: 'Bharat Furnitures',
       description: `Payment for ${totalItems} furniture item(s)`,
       image: '/logo.png',
